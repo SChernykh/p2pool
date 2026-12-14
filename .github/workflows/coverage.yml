@@ -54,13 +54,13 @@ jobs:
     - name: Export profile data
       run: |
         cd tests/build
-        llvm-cov-23 export ./p2pool_tests -format=lcov -instr-profile=./p2pool_tests.profdata > coverage.info
+        llvm-cov-23 export --skip-functions ./p2pool_tests -format=lcov -instr-profile=./p2pool_tests.profdata > coverage.info
         llvm-cov-23 show ./p2pool_tests -format=text -instr-profile=./p2pool_tests.profdata > coverage.txt
 
     - name: Run genhtml
       run: |
         cd tests/build
-        genhtml --demangle-cpp -o coverage coverage.info
+        genhtml --demangle-cpp --rc derive_function_end_line=0 -o coverage coverage.info
 
     - name: Checkout GitHub Pages repository
       uses: actions/checkout@v6
