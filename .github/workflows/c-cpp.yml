@@ -14,7 +14,7 @@ jobs:
   build-alpine-static:
 
     timeout-minutes: 90
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     strategy:
       matrix:
@@ -631,7 +631,7 @@ jobs:
         os:
           - name: freebsd
             architecture: x86-64
-            version: '13.5'
+            version: '15.1'
             host: ubuntu-latest
 
     steps:
