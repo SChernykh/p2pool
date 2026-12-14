@@ -1003,11 +1003,15 @@ void p2pool::submit_aux_block() const
 		memcpy(p + extra_nonce_offset, &extra_nonce, EXTRA_NONCE_SIZE);
 		memcpy(p + merkle_root_offset, merge_mining_root.h, HASH_SIZE);
 
-		ReadLock lock(m_mergeMiningClientsLock);
+		std::vector<IMergeMiningClient*> merge_mining_clients;
+		{
+			ReadLock lock(m_mergeMiningClientsLock);
+			merge_mining_clients = m_mergeMiningClients;
+		}
 
 		IMergeMiningClient::ChainParameters chain_params;
 
-		for (IMergeMiningClient* c : m_mergeMiningClients) {
+		for (IMergeMiningClient* c : merge_mining_clients) {
 			if (!c->get_params(chain_params)) {
 				continue;
 			}
