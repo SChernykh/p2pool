@@ -68,9 +68,12 @@ MergeMiningClientJSON_RPC::MergeMiningClientJSON_RPC(p2pool* pool, const std::st
 		throw std::exception();
 	}
 
-	if (!m_pool->params().m_dns && (m_host.find_first_not_of("0123456789.:") != std::string::npos)) {
-		LOGERR(1, "Can't resolve hostname " << m_host << " with DNS disabled.");
-		throw std::exception();
+	if (!m_pool->params().m_dns && m_pool->params().m_socks5Proxy.empty()) {
+		if ((m_host.find_first_not_of("0123456789.") != std::string::npos) &&
+			(m_host.find_first_not_of("0123456789abcdef:") != std::string::npos)) {
+			LOGERR(1, "Can't resolve hostname " << m_host << " with DNS disabled.");
+			throw std::exception();
+		}
 	}
 
 	int err = uv_loop_init(&m_loop);
