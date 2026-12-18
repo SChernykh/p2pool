@@ -71,9 +71,12 @@ MergeMiningClientTari::MergeMiningClientTari(p2pool* pool, std::string host, con
 		throw std::exception();
 	}
 
-	if (!m_pool->params().m_dns && (m_server->m_TariNodeHost.find_first_not_of("0123456789.:") != std::string::npos)) {
-		LOGERR(1, "Can't resolve hostname " << m_server->m_TariNodeHost << " with DNS disabled.");
-		throw std::exception();
+	if (!m_pool->params().m_dns && m_pool->params().m_socks5Proxy.empty()) {
+		if ((m_server->m_TariNodeHost.find_first_not_of("0123456789.") != std::string::npos) &&
+			(m_server->m_TariNodeHost.find_first_not_of("0123456789abcdef:") != std::string::npos)) {
+			LOGERR(1, "Can't resolve hostname " << m_server->m_TariNodeHost << " with DNS disabled.");
+			throw std::exception();
+		}
 	}
 
 	if (!m_server->start()) {
@@ -115,9 +118,12 @@ MergeMiningClientTari::MergeMiningClientTari(p2pool* pool, std::string host, con
 			std::getline(f, node);
 
 			if (!node.empty()) {
-				if (!m_pool->params().m_dns && (node.find_first_not_of("0123456789.:") != std::string::npos)) {
-					LOGWARN(1, "Can't resolve hostname " << node << " with DNS disabled. Skipping it.");
-					continue;
+				if (!m_pool->params().m_dns && m_pool->params().m_socks5Proxy.empty()) {
+					if ((node.find_first_not_of("0123456789.") != std::string::npos) &&
+						(node.find_first_not_of("0123456789abcdef:") != std::string::npos)) {
+						LOGWARN(1, "Can't resolve hostname " << node << " with DNS disabled. Skipping it.");
+						continue;
+					}
 				}
 
 				PushBlockThreadData* data = new PushBlockThreadData{ {}, this, std::move(node) };
