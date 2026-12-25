@@ -241,11 +241,13 @@ bool ZMQReader::connect(const std::string& address, bool keep_monitor)
 	monitor->init(m_subscriber, buf);
 	m_subscriber.connect(address);
 
-	while (!monitor->m_connected && monitor->check_event(-1)) {
+	const int timeout_ms = m_proxy.empty() ? 1000 : 5000;
+
+	while (!monitor->m_connected && monitor->check_event(timeout_ms)) {
 		if (monitor->m_connected) {
 			break;
 		}
-		if (duration_cast<milliseconds>(steady_clock::now() - start_time).count() >= 1000) {
+		if (duration_cast<milliseconds>(steady_clock::now() - start_time).count() >= timeout_ms) {
 			LOGERR(1, "failed to connect to " << address);
 			return false;
 		}
@@ -362,7 +364,7 @@ static std::vector<uint8_t> construct_monero_block_blob(rapidjson::Value* value,
 	blob.reserve(16384);
 
 	blob.push_back(major_version);
-	blob.push_back(minor_version);
+	writeVarint(minor_version, blob);
 
 	writeVarint(timestamp, blob);
 
@@ -405,6 +407,11 @@ static std::vector<uint8_t> construct_monero_block_blob(rapidjson::Value* value,
 	const bool is_carrot = (major_version >= HARDFORK_VERSION_CARROT);
 
 	for (auto* i = arr.begin(); i != arr.end(); ++i) {
+		if (!i->IsObject()) {
+			LOGWARN(3, "construct_monero_block_blob: outputs element is not an object");
+			return empty_blob;
+		}
+
 		auto amount = i->FindMember("amount");
 		if ((amount == i->MemberEnd()) || !amount->value.IsUint64()) {
 			LOGWARN(3, "construct_monero_block_blob: amount not found or is not UInt64");

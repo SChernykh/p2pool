@@ -25,6 +25,7 @@
 #include <istream>
 #include <ostream>
 #include <fstream>
+#include <system_error>
 
 #if !defined(_WIN32) && defined(HAVE_SCHED)
 #include <sched.h>
@@ -1153,6 +1154,12 @@ std::vector<std::vector<std::string>> parse_config(const std::string& file_name)
 	std::ifstream f(file_name);
 
 	if (!f.is_open() || !f.good()) {
+		const int code = errno;
+		const std::string msg = std::generic_category().message(code);
+
+		// Can't use LOGERR here because this code runs before the log system is ready
+		fprintf(stderr, "Failed to open %s: %s (errno=%d)\n", file_name.c_str(), msg.c_str(), code);
+
 		throw std::exception();
 	}
 

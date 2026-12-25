@@ -164,8 +164,6 @@ bool merkle_hash_with_proof(const std::vector<hash>& hashes, size_t index_to_pro
 		path = static_cast<uint32_t>(index_to_prove);
 	}
 	else {
-		hash h2 = hashes[index_to_prove];
-
 		size_t cnt = 1, proof_max_size = 0;
 		do {
 			cnt <<= 1;
@@ -185,12 +183,10 @@ bool merkle_hash_with_proof(const std::vector<hash>& hashes, size_t index_to_pro
 
 			if (i == index_to_prove) {
 				proof.emplace_back(hashes[i + 1]);
-				h2 = tmp_ints[j];
 				index_to_prove = j;
 			}
 			else if (i + 1 == index_to_prove) {
 				proof.emplace_back(hashes[i]);
-				h2 = tmp_ints[j];
 				index_to_prove = j;
 				path = 1;
 			}
@@ -204,13 +200,11 @@ bool merkle_hash_with_proof(const std::vector<hash>& hashes, size_t index_to_pro
 
 				if (i == index_to_prove) {
 					proof.emplace_back(tmp_ints[i + 1]);
-					h2 = tmp;
 					index_to_prove = j;
 					path <<= 1;
 				}
 				else if (i + 1 == index_to_prove) {
 					proof.emplace_back(tmp_ints[i]);
-					h2 = tmp;
 					index_to_prove = j;
 					path = (path << 1) | 1;
 				}
