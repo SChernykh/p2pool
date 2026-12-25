@@ -29,8 +29,10 @@ services:
       - p2pool
     privileged: true
     ports:
-{% if sidechain[0] == 0 %}
+{% if sidechain[0] == 1 %}
       - 37888:37888/tcp
+{% elif sidechain[0] == 2 %}
+      - 37890:37890/tcp
 {% else %}
       - 37889:37889/tcp
 {% endif %}
