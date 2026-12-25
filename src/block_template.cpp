@@ -116,7 +116,11 @@ BlockTemplate& BlockTemplate::operator=(const BlockTemplate& b)
 	}
 
 	WriteLock lock(m_lock);
+	return copy_nolock(b);
+}
 
+BlockTemplate& BlockTemplate::copy_nolock(const BlockTemplate& b)
+{
 	m_sidechain = b.m_sidechain;
 	m_hasher = b.m_hasher;
 	m_templateId = b.m_templateId;
@@ -233,7 +237,7 @@ void BlockTemplate::update(const MinerData& data, const Mempool& mempool, const 
 	auto use_old_template = [this]() {
 		const uint32_t id = m_templateId - 1;
 		LOGWARN(4, "using old block template with ID = " << id);
-		*this = *m_oldTemplates[id % array_size(&BlockTemplate::m_oldTemplates)];
+		copy_nolock(*m_oldTemplates[id % array_size(&BlockTemplate::m_oldTemplates)]);
 	};
 
 	m_height = data.height;

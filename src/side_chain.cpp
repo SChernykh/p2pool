@@ -846,6 +846,11 @@ const PoolBlock* SideChain::get_block_blob(const hash& id, std::vector<uint8_t>&
 		return nullptr;
 	}
 
+	// Don't return invalid blocks
+	if (block->m_verified && block->m_invalid) {
+		return nullptr;
+	}
+
 	blob = block->serialize_mainchain_data();
 	const std::vector<uint8_t> sidechain_data = block->serialize_sidechain_data();
 	blob.insert(blob.end(), sidechain_data.begin(), sidechain_data.end());

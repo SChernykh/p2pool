@@ -1876,7 +1876,7 @@ void P2PServer::broadcast_aux_job_donation(const uint8_t* data, uint32_t data_si
 		SHA256(data, data_size, digest.h);
 
 		// Every message can be received from multiple peers, so broadcast it only once
-		if (!m_auxJobMessages.emplace(*digest.u64(), timestamp).second) {
+		if (!m_auxJobMessages.emplace(hash64(digest), timestamp).second) {
 			return;
 		}
 	}
@@ -2107,13 +2107,13 @@ bool P2PServer::store_monero_block_broadcast(const hash& digest)
 {
 	// Every message can be received from multiple peers, so broadcast it only once
 	MutexLock lock(m_MoneroBlockBroadcastsLock);
-	return m_MoneroBlockBroadcasts.emplace(*digest.u64(), seconds_since_epoch()).second;
+	return m_MoneroBlockBroadcasts.emplace(hash64(digest), seconds_since_epoch()).second;
 }
 
 bool P2PServer::forget_monero_block_broadcast(const hash& digest)
 {
 	MutexLock lock(m_MoneroBlockBroadcastsLock);
-	return m_MoneroBlockBroadcasts.erase(*digest.u64()) != 0;
+	return m_MoneroBlockBroadcasts.erase(hash64(digest)) != 0;
 }
 
 P2PServer::P2PClient::~P2PClient()
@@ -3649,7 +3649,7 @@ bool P2PServer::P2PClient::on_aux_job_donation(const uint8_t* buf, uint32_t size
 	SHA256(buf, size, digest.h);
 
 	// Ignore repeated old messages
-	if (!server->m_auxJobMessages.emplace(*digest.u64(), data_timestamp).second) {
+	if (!server->m_auxJobMessages.emplace(hash64(digest), data_timestamp).second) {
 		LOGWARN(5, "peer " << static_cast<char*>(m_addrString) << " sent an old AUX_JOB_DONATION message (" << (cur_time - data_timestamp) << " seconds old)");
 		return true;
 	}
@@ -3756,7 +3756,7 @@ bool P2PServer::P2PClient::on_monero_block_broadcast(const uint8_t* buf, uint32_
 
 	hash seed;
 	if (!pool->get_seed(height, seed)) {
-		LOGWARN(3, "MONERO_BLOCK_BROADCAST: couldn't get seed for height " << height);
+		LOGWARN(5, "MONERO_BLOCK_BROADCAST: couldn't get seed for height " << height);
 		return true;
 	}
 

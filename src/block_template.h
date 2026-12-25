@@ -75,6 +75,8 @@ private:
 	RandomX_Hasher_Base* m_hasher;
 
 private:
+	BlockTemplate& copy_nolock(const BlockTemplate& b);
+
 	void select_mempool_transactions(const Mempool& mempool);
 	[[nodiscard]] int create_miner_tx(const MinerData& data, const std::vector<MinerShare>& shares, uint64_t max_reward_amounts_weight, bool dry_run);
 	[[nodiscard]] hash calc_sidechain_hash(uint32_t sidechain_extra_nonce) const;

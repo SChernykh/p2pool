@@ -264,7 +264,7 @@ static p2pool::Params get_params(int argc, const char* const argv[]) noexcept
 	catch (const std::exception&) {
 	}
 
-	printf("Invalid or missing command line. Try \"p2pool --help\".\n");
+	fprintf(stderr, "Invalid or missing command line. Try \"p2pool --help\".\n");
 	abort();
 }
 
@@ -280,7 +280,7 @@ static p2pool::Params get_params(const std::string& params_file) noexcept
 	catch (const std::exception&) {
 	}
 
-	printf("Invalid or missing command line. Try \"p2pool --help\".\n");
+	fprintf(stderr, "Invalid or missing command line. Try \"p2pool --help\".\n");
 	abort();
 }
 

@@ -420,6 +420,12 @@ void p2pool::handle_miner_data(MinerData& data)
 
 		ChainMain& c1 = m_mainchainByHeight[data.height - 1];
 		c1.height = data.height - 1;
+
+		// Remove the old block id if a Monero reorg happened
+		if (!c1.id.empty()) {
+			m_mainchainByHash.erase(c1.id);
+		}
+
 		c1.id = data.prev_id;
 
 		m_mainchainByHash[c1.id] = c1;
@@ -520,6 +526,10 @@ void p2pool::handle_miner_data(MinerData& data)
 
 void p2pool::get_missing_heights()
 {
+	if (m_stopped) {
+		return;
+	}
+
 	uint64_t h;
 	{
 		MutexLock lock(m_missingHeightsLock);
@@ -1408,16 +1418,16 @@ void p2pool::download_block_headers4(uint64_t start_height, uint64_t current_hei
 					for (const Params::Host& h : m_params.m_hosts) {
 						const std::string& name = h.m_displayName;
 						if (name != host.m_displayName) {
-							JSONRPCRequest::call(h.m_address, h.m_rpcPort, "{\"jsonrpc\":\"2.0\",\"id\":\"0\",\"method\":\"get_version\"}", h.m_rpcLogin, m_params.m_socks5Proxy, host.m_rpcSSL, host.m_rpcSSL_Fingerprint,
+							JSONRPCRequest::call(h.m_address, h.m_rpcPort, "{\"jsonrpc\":\"2.0\",\"id\":\"0\",\"method\":\"get_version\"}", h.m_rpcLogin, m_params.m_socks5Proxy, h.m_rpcSSL, h.m_rpcSSL_Fingerprint,
 								[this, name
 #ifdef WITH_TLS
-									, host
+									, h
 #endif
 								](const JSONRPCRequest::CallbackData& data) {
 									update_host_ping(name, data.m_ping);
 #ifdef WITH_TLS
 									if (!data.m_spkiFingerprint.empty()) {
-										LOGINFO(1, host.m_displayName << " fingerprint is " << log::LightCyan() << data.m_spkiFingerprint);
+										LOGINFO(1, h.m_displayName << " fingerprint is " << log::LightCyan() << data.m_spkiFingerprint);
 									}
 #endif
 								},
