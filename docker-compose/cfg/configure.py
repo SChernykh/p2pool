@@ -367,7 +367,7 @@ class P2PoolConfigForm(ConfigFormBase):
             name="P2Pool Sidechain:",
             values=["main", "mini", "nano"],
             scroll_exit=True,
-            max_height=2,
+            max_height=3,
             value=[
                 0,
             ],
@@ -452,7 +452,6 @@ class P2PoolConfigForm(ConfigFormBase):
             begin_entry_at=self.name_size + 10,
             relx=self.indent,
         )
-        self.nextrely += 1
         self.nextrely += 1
         # Add "Next", "Save", and "Cancel" buttons
         self.next_button = self.add(NextButton, name="Next", relx=1)
